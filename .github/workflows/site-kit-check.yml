@@ -1,0 +1,118 @@
+name: Site kit check
+
+# Once a day, starts a build when the site has published a new site kit. The site does not know
+# about this repo: it only commits each new kit to the site-kit branch of hanakai-rb/site. This
+# check compares the head of that branch with the kit commit of the deployed docs, which each build
+# writes to /api/site-kit.txt (see Steps::WriteSiteKitCommit). It reads that file from the docs
+# site's own Netlify address, in the NETLIFY_SITE_URL repository variable, so it does not depend on
+# the proxy on hanakai.org or its cache. When they differ, it starts build.yml on main with the
+# reason new-site-kit, and the kit commit's short SHA as the detail. The run is then named "Build
+# (new-site-kit <short SHA>)".
+#
+# A missing or unreadable site-kit.txt counts as a change. The check does not start a build while a
+# build on main is waiting or running, because that build clones the newest kit too.
+#
+# The check starts at most one build for each kit commit. If its build for the newest kit has
+# finished, and the deployed kit is still different, the check does not start another build: it
+# prints a warning instead. Without this rule, a build that fails (a bad kit, a broken gem) would
+# run again every day. To build again after you fix the cause, use the "Run workflow" button on
+# build.yml. A canceled build does not count, because a newer build replaced it. A build with
+# another reason (a push, a gem release, the schedule) does not count either, because its name does
+# not say which kit it used.
+#
+# GITHUB_TOKEN can start build.yml here: GitHub starts a new run for a workflow_dispatch made with
+# GITHUB_TOKEN, unlike for most other events.
+
+on:
+  # Kits change rarely, so once a day is enough. For an urgent design change, use the "Run workflow"
+  # button here or on build.yml. 06:47 UTC is after build.yml's weekly build (Mondays 06:00 UTC). On
+  # a Monday, that build has then deployed the newest kit, or it is still running, so this check
+  # does not start a second build. It is not on the hour, when GitHub delays many scheduled runs.
+  schedule:
+    - cron: "47 6 * * *"
+  # The "Run workflow" button, to check at once.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-kit-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Compare the deployed kit with the newest kit
+    runs-on: ubuntu-latest
+    permissions:
+      # To list build.yml runs, start build.yml, and keep the schedule alive
+      actions: write
+    env:
+      KIT_REPO: https://github.com/hanakai-rb/site.git
+      KIT_BRANCH: site-kit
+      NETLIFY_SITE_URL: ${{ vars.NETLIFY_SITE_URL }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Start a build if the kit changed
+        run: |
+          if ! heads="$(git ls-remote "$KIT_REPO" "refs/heads/$KIT_BRANCH")"; then
+            echo "::error::Could not read the branches of $KIT_REPO"
+            exit 1
+          fi
+          newest="$(printf '%s\n' "$heads" | cut -f1)"
+          # Before the site's first kit, the branch does not exist.
+          if [ -z "$newest" ]; then
+            echo "::warning::$KIT_REPO has no $KIT_BRANCH branch yet, so there is no kit to build with."
+            exit 0
+          fi
+
+          if [ -z "$NETLIFY_SITE_URL" ]; then
+            echo "::warning::The NETLIFY_SITE_URL variable is not set, so the deployed kit cannot be read. Set it to the docs site's Netlify address, such as https://<name>.netlify.app."
+            exit 0
+          fi
+          deployed_kit_url="${NETLIFY_SITE_URL%/}/api/site-kit.txt"
+
+          deployed="$(curl --fail --silent --show-error --location --max-time 30 "$deployed_kit_url" | tr -d '[:space:]')" || deployed=""
+          echo "Newest kit: $newest"
+          echo "Deployed kit: ${deployed:-unknown}"
+
+          if [ "$deployed" = "$newest" ]; then
+            echo "The deployed docs have the newest kit."
+            exit 0
+          fi
+
+          waiting="$(gh run list --workflow build.yml --branch main --limit 20 --json status \
+            | jq '[.[] | select(.status != "completed")] | length')"
+          if [ "$waiting" != "0" ]; then
+            echo "A build on main is waiting or running. It clones the newest kit, so no new build is started."
+            exit 0
+          fi
+
+          # The newest finished build that this check started for the newest kit, less canceled
+          # builds. Empty if there is none.
+          short="${newest:0:7}"
+          last="$(gh run list --workflow build.yml --branch main --event workflow_dispatch --status completed \
+            --limit 100 --json displayTitle,conclusion,url \
+            | jq -r --arg title "Build (new-site-kit $short)" \
+              'map(select(.displayTitle == $title and .conclusion != "cancelled")) | first | select(.) | "\(.conclusion) \(.url)"')"
+          if [ -n "$last" ]; then
+            conclusion="${last%% *}"
+            url="${last#* }"
+            run_button="$GITHUB_SERVER_URL/$GH_REPO/actions/workflows/build.yml"
+            if [ "$conclusion" = "success" ]; then
+              echo "::warning::The build for site kit $short succeeded ($url), but $deployed_kit_url does not show that kit. A new build cannot fix this. Check NETLIFY_SITE_URL, and the docs site's current deploy in Netlify."
+            else
+              echo "::warning::The build for site kit $short ended with $conclusion ($url). Fix the cause, then start a build with the Run workflow button on $run_button"
+            fi
+            exit 0
+          fi
+
+          gh workflow run build.yml --ref main -f reason=new-site-kit -f detail="$short"
+          echo "::notice::Started a build for site kit $short"
+
+      # GitHub turns off a schedule after 60 days with no commit to the repo. This keeps this
+      # workflow's schedule on, as the site's CI does.
+      - name: Keep the schedule alive
+        if: github.event_name == 'schedule'
+        uses: liskin/gh-workflow-keepalive@f72ff1a1336129f29bf0166c0fd0ca6cf1bcb38c # v1.2.1

@@ -1,0 +1,4 @@
+---
+- repo: dry-rb/dry-inflector
+- repo: hanakai-rb/rom
+- repo: hanami/hanami-router

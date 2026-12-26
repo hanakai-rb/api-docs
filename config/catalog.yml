@@ -1,0 +1,63 @@
+# What the docs build needs to know about the gems, beyond what the site knows.
+#
+# The list of gems comes from the site: the `projects.yml` in the site's site kit (see
+# lib/api_docs/catalog.rb). Each repo there gives one gem, with these defaults:
+#
+#   gem      -> the repo basename (e.g. "dry-types")
+#   family   -> from the gem name: hanami-*, dry-*, rom-* (see GemSource)
+#   lib      -> ["lib/**/*.rb"]
+#   readme   -> "README.md"
+#   versions -> the family's rule in `version_rules` below
+
+# Which versions to build, chosen at build time from each repo's tags (see
+# lib/api_docs/version_rule.rb). One rule per family; a gem overrides it with its own `versions:`
+# key under `repos` (e.g. `versions: {minors: 1}`).
+#
+#   minors: N    -> the newest N stable minors, across majors
+#   majors: N    -> the newest stable minor of each of the newest N majors
+#   since: "X.Y" -> with either of the above: a floor; nothing below it is
+#                   built. Quote it, or YAML reads it as a number.
+#   follow: gem  -> the minors that the named gem builds, where this gem has
+#                   them
+#
+# Each minor is built at its newest patch tag. 0.x minors are skipped when a gem has a 1.x or later;
+# a gem with only 0.x releases builds its newest 0.x.
+version_rules:
+  # One set of versions across the framework: every hanami-* gem builds the minors that the `hanami`
+  # gem builds (its own rule is under `repos`).
+  hanami: {follow: hanami}
+  dry: {majors: 2}
+  rom: {majors: 2}
+
+# Additions per repo, keyed by the repo name that the site lists. A repo maps to the gems built from
+# it; each gem may set `gem`, `lib`, `readme` and `versions`. A repo named here that the site does
+# not list stops the build (see Catalog.load), so an addition for a repo that the site removes is
+# not ignored without a message.
+repos:
+  # The newest three minors, and nothing from before 2.0, which was a different framework.
+  hanami/hanami:
+    - versions: {minors: 3, since: "2.0"}
+
+  # The rom monorepo ships several gems; document each as its own gem, built from its subdirectory
+  # within the one repo. 5.x has been current for years, so nothing older is built; the floor keeps
+  # 5.x when 6.0 ships.
+  hanakai-rb/rom:
+    - gem: rom
+      lib: ["core/lib/**/*.rb"]
+      readme: core/README.md
+      versions: {majors: 2, since: "5.0"}
+    - gem: rom-changeset
+      lib: ["changeset/lib/**/*.rb"]
+      readme: changeset/README.md
+      versions: {majors: 2, since: "5.0"}
+    - gem: rom-repository
+      lib: ["repository/lib/**/*.rb"]
+      readme: repository/README.md
+      versions: {majors: 2, since: "5.0"}
+
+  # The rom gems outside the monorepo follow the family rule, with a floor at the line that works
+  # with rom 5, so the documented rom versions fit together.
+  hanakai-rb/rom-sql:
+    - versions: {majors: 2, since: "3.0"}
+  hanakai-rb/rom-rails:
+    - versions: {majors: 2, since: "2.0"}

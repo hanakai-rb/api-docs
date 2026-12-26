@@ -1,0 +1,53 @@
+<%# The layout shared by a gem's pages, with the grid of the site's guide layout (doc_pages/_main):
+    the gem's page navigation, the page's own content (the block), and the "On this page" column
+    (_toc). On large screens these are three columns: the sidebar (3 of 16), then the content (10 of
+    13) and the column (3 of 13, on the right). Small screens get the mobile page nav above the
+    content, and no column.
+
+    `title` is the page's title. As on a guide page, it sits outside the `.content` prose, with the
+    classes of a guide's title (content.css colors an h1 inside `.content` with the family's
+    accent). `current_url` marks the row to highlight; `newer_version` (a Doc::VersionLink, nil on
+    the newest version) shows the old-version banner; `breadcrumbs` (Doc::Breadcrumbs) and
+    `version_links` (the picker's Doc::VersionLinks) make the row above the title; `headings`
+    (Doc::Headings) fill the column, and the mobile page nav's "On this page" dropdown.
+
+    The block is the page's content, in `#page-content`. The page puts its prose in `.content` (the
+    site's prose styles) itself, as it can have more than one `.content`, with the "See also" block
+    (_see_also) between them: that block must sit outside the prose, as on the site. The "On this
+    page" column finds its headings in `#page-content`.
+
+    The content column has the reading width of the site's guides (max-w-4xl). Prose, signatures and
+    code blocks share it: a long signature wraps, and a wide code block scrolls sideways.
+
+    The sidebar scrolls by itself. The site's ensure-active-nav-link-visible view scrolls it on load
+    to put the current page's row in view, as on a guide (doc_pages/_pages_nav_desktop): a gem can
+    have more pages than fit. %>
+<div class="lg:grid lg:grid-cols-16 lg:gap-8">
+  <aside class="lg:col-span-3 lg:self-start sticky top-[calc(var(--hk-nav-height))] z-20">
+    <div class="hidden lg:block lg:max-h-[calc(100vh-var(--hk-nav-height))] lg:overflow-y-auto scrolling-panel pr-2" data-defo-ensure-active-nav-link-visible='{"id":"desktop-pages-nav"}'>
+      <%= render "sidebar", library:, current_url: %>
+    </div>
+    <%= render "mobile_page_nav", library:, current_url:, headings: %>
+  </aside>
+  <section class="lg:col-span-13 lg:grid lg:grid-cols-13 min-w-0">
+    <aside class="lg:col-span-3 lg:order-2 lg:self-start lg:pt-8 lg:sticky lg:top-[calc(var(--hk-nav-height))] lg:max-h-[calc(100vh-var(--hk-nav-height)-(var(--spacing)*8))] relative flex flex-col">
+      <%= render "toc", headings:, family: library.family %>
+    </aside>
+    <div class="lg:col-span-10 lg:pr-8 lg:mt-7 lg:mb-14 min-w-0">
+      <div class="lg:max-w-4xl mx-auto">
+        <% if newer_version %>
+          <div class="pt-4 lg:pt-0">
+            <%= render "version_banner", version: library.version, newer: newer_version %>
+          </div>
+        <% end %>
+        <%= render "breadcrumbs", breadcrumbs:, library:, version_links: %>
+        <header>
+          <h1 class="text-4xl font-extrabold mb-4 tracking-tighter wrap-anywhere"><%= title %></h1>
+        </header>
+        <div id="page-content">
+          <%= yield %>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,16 @@
+<%# One level of the "On this page" list, with the next level under each entry. It copies the site's
+    doc_pages/_toc_headings partial and its classes; a long method name breaks, so the column never
+    scrolls sideways. toc-scroll reads each link's `data-depth`.
+
+    Locals: `headings` (Doc::Headings), `depth` (0 for the top level). %>
+<% depths = ["pl-4", "pl-7", "pl-10", "pl-13"] %>
+<ol role="list" class="wrap-anywhere" data-depth="<%= depth %>">
+  <% headings.each do |heading| %>
+    <li>
+      <a class="inline-block py-[4px] pr-2 <%= depths[depth] %> border-l-2 border-neutral-200 dark:border-neutral-700 text-neutral hover:text-neutral-800 dark:hover:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition-color duration-200 text-md lg:text-sm leading-tighter" data-depth="<%= depth %>" href="#<%= heading.anchor %>"><%= heading.text %></a>
+      <% unless heading.children.empty? %>
+        <%= render "toc_headings", headings: heading.children, depth: depth + 1 %>
+      <% end %>
+    </li>
+  <% end %>
+</ol>

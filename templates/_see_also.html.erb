@@ -1,0 +1,59 @@
+<%# The "See also" block: links to the site's guides and guide pages that name this gem, or this
+    class or module (GuideLinks chooses them). It copies the site's block at the end of a guide page
+    (doc_pages/_see_also) and its classes, with one group, "Guides". The site's block sits at the
+    end of the page and has a top margin only; ours sits near the top, so it has a margin above and
+    below.
+
+    It sits outside the `.content` prose, as on the site, so that content.css does not style its
+    heading, list and links. It is an entry in the "On this page" column (`heading`, a
+    Doc::Heading). The block, not its heading, has that entry's id, so that a jump to it shows the
+    whole box below the sticky header (and the mobile page nav).
+
+    Each link's label is the guide page's title, and the guide's name when that is not the same
+    ("Parts", in the Views guide). The URLs are the site's, root-relative, like the header's links.
+
+    Locals: `guide_links` (Doc::GuideLinks), `heading` (Doc::Heading). %>
+<aside
+  class="
+    my-8 rounded-lg border-2 border-(--hk-color-neutral-subtle) shadow-xs
+    px-5 py-4 lg:px-6 lg:py-5
+  "
+  id="<%= heading.anchor %>"
+  aria-labelledby="<%= heading.anchor %>-heading"
+  data-testid="see-also"
+>
+  <h2
+    id="<%= heading.anchor %>-heading"
+    class="
+      font-mono uppercase text-xs font-semibold tracking-wide text-primary
+      mb-4
+    "
+  >
+    <%= heading.text %>
+  </h2>
+
+  <div class="grid gap-x-8 gap-y-5">
+    <section>
+      <h3 class="text-sm text-neutral-subtle mb-2">Guides</h3>
+
+      <ul class="space-y-1.5">
+        <% guide_links.each do |link| %>
+          <li>
+            <a
+              class="
+                text-link font-bold break-words hover:underline hover:decoration-[3px]
+                hover:decoration-(--hk-color-text-link-underline)
+              "
+              href="<%= link.url %>"
+            >
+              <%= link.title %>
+            </a>
+            <% if link.names_guide? %>
+              <span class="text-sm text-neutral-subtle">in the <%= link.guide %> guide</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+</aside>

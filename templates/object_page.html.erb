@@ -1,0 +1,29 @@
+<%= render "gem_page", library:, title: namespace.path, current_url: namespace.url, newer_version:, version_links:, breadcrumbs:, headings: do %>
+  <div class="content">
+    <%= render "object_page/heading", namespace: %>
+    <%= code_blocks(namespace.docstring_html) %>
+  </div>
+  <%# Under the description, above the sections: on a long class, the guides are easy to find at the
+      top, and the "On this page" column links to them from anywhere on the page. %>
+  <% unless guide_links.empty? %>
+    <%= render "see_also", guide_links:, heading: see_also_heading %>
+  <% end %>
+  <div class="content">
+    <% unless namespace.children.empty? %>
+      <h2 id="<%= section_ids[:children] %>">Defined under namespace</h2>
+      <p><%= doc_links(namespace.children) %></p>
+    <% end %>
+    <% unless namespace.constants.empty? %>
+      <h2 id="<%= section_ids[:constants] %>">Constants</h2>
+      <% namespace.constants.each do |constant| %>
+        <h3 id="<%= constant.name %>"><code><%= constant.name %></code></h3>
+        <%= code_blocks(constant.docstring_html) %>
+        <% if constant.value_html %>
+          <%= code_block(constant.value_html) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= render "object_page/method_section", label: "Class methods", id: section_ids[:class_methods], method_docs: namespace.class_methods %>
+    <%= render "object_page/method_section", label: "Instance methods", id: section_ids[:instance_methods], method_docs: namespace.instance_methods %>
+  </div>
+<% end %>

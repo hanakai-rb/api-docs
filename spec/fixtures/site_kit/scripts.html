@@ -1,0 +1,6 @@
+<script>
+  (function () {
+    var stored = localStorage.getItem("hk-color-scheme");
+    document.documentElement.classList.toggle("dark", stored === "dark");
+  })();
+</script>

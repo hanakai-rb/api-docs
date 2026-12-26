@@ -1,0 +1,22 @@
+<%# The version picker. It copies the site's doc_pages/_version_select partial: a bg-primary pill
+    that (when the gem has other versions) opens and closes a list of version links through
+    data-defo-toggle-class, which the kit's app.js runs. The icons are Phosphor caret-down and
+    check.
+
+    Locals: `library`, and `links` (Doc::VersionLink, newest first; each goes to this page in that
+    version when it has it, else to its entry page). %>
+<% toggle_config = %({"clickAway":true,"targetSelector":"#version-select-popover","targetToggleClassName":"flex hidden -translate-y-1.5 translate-y-0 opacity-0 opacity-100"}) %>
+<div class="relative font-mono text-xs" data-testid="version-select">
+  <% if links.size > 1 %>
+    <button class="inline-flex gap-1 items-center bg-primary rounded-lg px-2 py-1 text-primary-reversed cursor-pointer" data-defo-toggle-class="<%= toggle_config %>">v<%= library.version %> <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="fill-current transition-colors duration-150" height="14" viewBox="0 0 256 256" width="14"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"></path></svg></button>
+    <div id="version-select-popover" class="hidden w-20 absolute bg-primary rounded-lg transition-all flex-col transition-discrete starting:-translate-y-1.5 -translate-y-1.5 duration-150 starting:opacity-0 opacity-0 mt-1 p-1 shadow-md min-w-28 gap-0.5 right-0">
+      <% links.each do |link| %>
+        <a class="transition-colors duration-150 flex items-center gap-2 justify-between <%= link.current ? "bg-primary-reversed text-primary px-2 py-1 rounded-md" : "text-white px-2 py-1 hover:underline" %>" href="<%= link.url %>">v<%= link.label %><% if link.current %> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="fill-current" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg><% end %></a>
+      <% end %>
+    </div>
+  <% else %>
+    <%# normal-case: the breadcrumb row is uppercase, and unlike the button, this div inherits
+        it. %>
+    <div class="inline-flex gap-1 items-center bg-primary rounded-lg px-2 py-1 text-primary-reversed normal-case">v<%= library.version %></div>
+  <% end %>
+</div>

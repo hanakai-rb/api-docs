@@ -1,0 +1,6 @@
+<% unless method_docs.empty? %>
+  <h2 id="<%= id %>"><%= label %></h2>
+  <% method_docs.each do |method_doc| %>
+    <%= render "object_page/method", method_doc: %>
+  <% end %>
+<% end %>

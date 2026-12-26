@@ -1,0 +1,13 @@
+<%# The notice on every page of a version that is not the gem's newest. It copies the site's
+    doc_pages/_version_warning partial (the banner on old guide versions); the icon is its
+    svgs/icons/exclamation_mark.
+
+    Locals: `version` (the label being viewed) and `newer` (a Doc::VersionLink to this page in the
+    newest version, else to its entry page). %>
+<div class="flex rounded-lg border-2 text-md p-2 pr-3 gap-2 mb-5 border-hanakai-300 bg-hanakai-50 dark:border-hanakai-700 dark:bg-hanakai-900 lg:items-center" data-testid="version-banner">
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="fill-rom-500 shrink-0" height="20" viewBox="0 0 256 256" width="20"><path d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM128,160a12,12,0,1,1-12,12A12,12,0,0,1,128,160Zm-8-24V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Z"></path></svg>
+  <div class="flex-1 lg:flex lg:flex-row">
+    <p class="lg:flex-1 lg:block inline">You’re viewing the API docs for version <%= version %>.</p>
+    <a class="text-rom-500 dark:text-rom-400" href="<%= newer.url %>">View latest -&gt;</a>
+  </div>
+</div>

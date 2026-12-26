@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<%# Rules for all templates:
+    - An output tag (<%=) escapes its output. A raw tag (<%==) outputs trusted HTML, such as
+      `docstring_html` and the kit's fragments.
+    - The ERB engine removes spaces around code tags (<%), but not around output tags. If you need a
+      space, put it on its own line, or output it from an expression, as `new_tab_attrs` does.
+    - A template local must not have the same name as a Kernel method. For example, a local named
+      `method` breaks. %>
+<html lang="en" class="<%= theme %> lg:scroll-pt-[calc(var(--hk-nav-height)+var(--spacing)*7)] scroll-pt-[calc(var(--hk-nav-height)+var(--hk-mobile-page-nav-height)+var(--spacing)*4)]" data-theme-pref>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= page_title %> &middot; Hanakai API</title>
+  <meta name="description" content="<%= description %>">
+  <%# The page that search engines should index: on an older version, the same page in the newest
+      version when it has one. The 404 page has none. %>
+  <% if canonical_url %>
+  <link rel="canonical" href="<%= absolute_url(canonical_url) %>">
+  <% end %>
+  <link rel="shortcut icon" href="<%= asset_url("logos/hanakai.svg") %>" type="image/svg+xml">
+  <link rel="stylesheet" href="<%= asset_url("css/docs.css") %>">
+  <%# The site's theme script, from the site kit: it applies the saved or system color scheme before
+      first paint. It reads the same localStorage key as the site, so the theme choice carries
+      across. %>
+  <%== site_scripts_html %>
+</head>
+<body class="font-sans text-neutral bg-neutral flex flex-col min-h-dvh">
+<%# The site's header and footer, from the site kit. The header ends with the script that sets the
+    wordmarks; it must stay directly after the header. %>
+<%== site_header_html %>
+<%# The page body, with the classes of the site's layout: the side padding is on <main> only (the
+    outer padding is the notch's safe area, none on most screens), so the content lines up with the
+    header's logo. %>
+<div class="mx-auto flex w-full max-w-[1600px] flex-col mb-6 lg:mb-8 flex-1 pl-[calc(env(safe-area-inset-left)-var(--spacing)*4)] pr-[calc(env(safe-area-inset-right)-var(--spacing)*4)]">
+  <main class="px-4 lg:px-6 flex flex-col flex-1 min-w-0"><%= yield %></main>
+</div>
+<%== site_footer_html %>
+<%= render "global_search" %>
+<script src="<%= asset_url("js/site/app.js") %>" type="module" async></script>
+<%# search-core.js first: both searches below use its HKSearch global (defer keeps the order). %>
+<script src="<%= asset_url("js/search-core.js") %>" defer></script>
+<script src="<%= asset_url("js/docs-search.js") %>" defer></script>
+<script src="<%= asset_url("js/global-search.js") %>" defer></script>
+</body>
+</html>

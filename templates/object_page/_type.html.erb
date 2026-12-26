@@ -1,0 +1,2 @@
+<%# One tag type (a Doc::Link): code, linked when the type has a page. %>
+<% if type.href %><a href="<%= type.href %>"><code><%= type.label %></code></a><% else %><code><%= type.label %></code><% end %>

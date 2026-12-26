@@ -1,0 +1,34 @@
+<div class="hk-member-heading">
+  <h3 id="<%= method_doc.anchor %>"><code><%= method_doc.signature %></code></h3>
+  <% if method_doc.source_url %>
+    <a href="<%= method_doc.source_url %>"<%= new_tab_attrs %> class="hk-source-link">source</a>
+  <% end %>
+</div>
+<% unless method_doc.aliases.empty? %>
+  <p class="text-sm text-neutral-subtle">Also known as: <%= code_list(method_doc.aliases.map { |a| "##{a}" }) %></p>
+<% end %>
+<%= code_blocks(method_doc.docstring_html) %>
+<% unless method_doc.params.empty? %>
+  <p class="font-semibold">Parameters</p>
+  <ul>
+    <% method_doc.params.each do |param| %>
+      <li><code><%= param.name %></code><%= type_list(param.types) %> — <%== param.text_html %></li>
+    <% end %>
+  </ul>
+<% end %>
+<% if method_doc.returns %>
+  <p class="font-semibold">Returns<%= type_list(method_doc.returns.types) %></p>
+  <p><%== method_doc.returns.text_html %></p>
+<% end %>
+<% unless method_doc.raises.empty? %>
+  <p class="font-semibold">Raises</p>
+  <ul>
+    <% method_doc.raises.each do |raised| %>
+      <li><%= type_list(raised.types, leading_space: false) %> — <%== raised.text_html %></li>
+    <% end %>
+  </ul>
+<% end %>
+<% method_doc.examples.each do |example| %>
+  <p class="font-semibold"><%= example.title %></p>
+  <%= code_block(example.code_html) %>
+<% end %>

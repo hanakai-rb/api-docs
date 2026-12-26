@@ -1,0 +1,83 @@
+{
+  "see_also": [
+    {
+      "gem": "fixture_gem",
+      "class_path": null,
+      "title": "Fixture Gem",
+      "guide": "Fixture Gem",
+      "url": "/learn/dry/fixture_gem/v1.0",
+      "family": "dry",
+      "version": "1.0",
+      "newest": false,
+      "api_version": "1.0"
+    },
+    {
+      "gem": "fixture_gem",
+      "class_path": null,
+      "title": "Fixture Gem",
+      "guide": "Fixture Gem",
+      "url": "/learn/dry/fixture_gem/v1.1",
+      "family": "dry",
+      "version": "1.1",
+      "newest": true,
+      "api_version": "1.1"
+    },
+    {
+      "gem": "fixture_gem",
+      "class_path": null,
+      "title": "Views",
+      "guide": "Views",
+      "url": "/learn/hanami/v3.0/views",
+      "family": "hanami",
+      "version": "3.0",
+      "newest": false,
+      "api_version": "latest"
+    },
+    {
+      "gem": "fixture_gem",
+      "class_path": null,
+      "title": "Views",
+      "guide": "Views",
+      "url": "/learn/hanami/v3.1/views",
+      "family": "hanami",
+      "version": "3.1",
+      "newest": true,
+      "api_version": "latest"
+    },
+    {
+      "gem": "fixture_gem",
+      "class_path": "FixtureGem::Widget",
+      "title": "Widgets",
+      "guide": "Fixture Gem",
+      "url": "/learn/dry/fixture_gem/v1.1/widgets",
+      "family": "dry",
+      "version": "1.1",
+      "newest": true,
+      "api_version": "1.1"
+    }
+  ],
+  "text_links": [
+    {
+      "gem": "fixture_gem",
+      "class_path": "FixtureGem::Widget",
+      "title": "Widgets",
+      "guide": "Fixture Gem",
+      "url": "/learn/dry/fixture_gem/v1.1/widgets",
+      "family": "dry",
+      "version": "1.1",
+      "newest": true,
+      "api_version": "1.1"
+    }
+  ],
+  "gem_guides": [
+    {
+      "gem": "fixture_gem",
+      "title": "Fixture Gem",
+      "family": "dry",
+      "versions": [
+        { "version": "1.1", "url": "/learn/dry/fixture_gem/v1.1", "newest": true, "api_version": "1.1" },
+        { "version": "1.0", "url": "/learn/dry/fixture_gem/v1.0", "newest": false, "api_version": "1.0" }
+      ]
+    }
+  ]
+}

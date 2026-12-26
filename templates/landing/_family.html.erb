@@ -1,0 +1,34 @@
+<%# One family's section: the family's logo, name, tagline and gem count on the left, and its gems
+    on the right. On large screens the left column stays in view while the gems scroll.
+
+    The logo is the site's animated logo, inline, when the kit has one. It plays when the pointer
+    enters the heading, which has the class that the logo looks for. With an older kit, the logo is
+    the static image.
+
+    The right column has `min-w-0`, which the site's page does not need. A gem's summary can be
+    longer than the column, and without it the column would grow to fit the text and not cut it.
+
+    Locals: `family` (Doc::FamilySection). %>
+<section id="<%= family.slug %>" class="theme-<%= family.slug %> flex flex-col lg:flex-row scroll-mt-[calc(var(--hk-nav-height)+var(--spacing)*4)]">
+  <div class="lg:sticky lg:top-[calc(var(--hk-nav-height)+2rem)] lg:self-start mb-8 lg:mb-0 grow lg:flex-4/12">
+    <% animated_logo = animated_logo_html(family.slug) %>
+    <div class="hk-project-heading flex items-center gap-3 mb-2">
+      <% if animated_logo %>
+        <span class="shrink-0 [&>svg]:size-[50px]" aria-hidden="true"><%== animated_logo %></span>
+      <% else %>
+        <img src="<%= asset_url("logos/#{family.slug}.svg") %>" alt="" width="50" height="50">
+      <% end %>
+      <h2 class="text-4xl font-extrabold tracking-tighter text-primary"><%= family.name %></h2>
+    </div>
+    <% if family.tagline %>
+      <p class="text-xl mb-3 lg:mr-3"><%= family.tagline %></p>
+    <% end %>
+    <p class="text-neutral-subtle mt-8"><%= family.gems.size %> <%= (family.gems.size == 1) ? "gem" : "gems" %></p>
+  </div>
+
+  <div class="grow lg:flex-8/12 min-w-0 divide-y divide-(--hk-color-neutral-subtle)">
+    <% family.gems.each do |row| %>
+      <%= render "landing/gem_row", row: %>
+    <% end %>
+  </div>
+</section>

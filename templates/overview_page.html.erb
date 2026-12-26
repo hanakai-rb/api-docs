@@ -1,0 +1,20 @@
+<%= render "gem_page", library:, title: library.gem_name, current_url: library.overview_url, newer_version:, version_links:, breadcrumbs:, headings: do %>
+  <div class="content">
+    <% if library.overview.description %>
+      <p class="text-lg text-neutral-subtle"><%= library.overview.description %></p>
+    <% end %>
+    <p class="text-sm">
+      <a href="<%= library.overview.source_url %>"<%= new_tab_attrs %>>Source on GitHub</a>
+      &middot;
+      <a href="<%= library.overview.rubygems_url %>"<%= new_tab_attrs %>>RubyGems</a>
+    </p>
+  </div>
+  <%# Above the README: a reader who looks for how to use the gem sees the guides first, without
+      scrolling through a long README. %>
+  <% unless guide_links.empty? %>
+    <%= render "see_also", guide_links:, heading: see_also_heading %>
+  <% end %>
+  <div class="content">
+    <%= code_blocks(library.overview.readme_html) %>
+  </div>
+<% end %>

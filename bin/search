@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+"use strict";
+
+// A dev CLI that runs the search ranker (assets/js/search-core.js) against a built index. It loads
+// the file the browser runs, so its results are the results of the ⌘K modal and the sidebar. Build
+// first (rake build).
+//
+//   bin/search "monads::result"              rank against the merged (all-gem) index
+//   bin/search --gem=rom-sql "call"          apply the same-gem bonus, as if on a rom-sql page
+//   bin/search --sidebar=hanami-view render  that gem's index in sidebar mode (context fallback on)
+//   bin/search --limit=15 result             cap rows (default: as the UI, 30 merged, 60 sidebar)
+//   bin/search                               interactive REPL: one query per line
+//
+// Rows show: score, kind, qualified name (match in bold), and the gem badge.
+
+const fs = require("fs");
+const path = require("path");
+const readline = require("readline");
+
+const ROOT = path.resolve(__dirname, "..");
+// The pages and indexes, at the URL base path (APIDocs.build_dir).
+const BUILD = path.join(ROOT, "build", "api");
+const SAME_GEM_BONUS = 3; // the same value as in global-search.js
+
+// --- load the core (it assigns window.HKSearch) ---
+global.window = {};
+try {
+  eval(fs.readFileSync(path.join(ROOT, "assets/js/search-core.js"), "utf8"));
+} catch (e) {
+  console.error("Could not load assets/js/search-core.js:", e.message);
+  process.exit(1);
+}
+const H = global.window.HKSearch;
+
+// --- args ---
+const args = process.argv.slice(2);
+const opts = { limit: null, gem: null, sidebar: null };
+const words = [];
+for (const a of args) {
+  const m = /^--(\w+)(?:=(.*))?$/.exec(a);
+  if (!m) { words.push(a); continue; }
+  if (m[1] === "limit") opts.limit = parseInt(m[2], 10) || opts.limit;
+  else if (m[1] === "gem") opts.gem = m[2];
+  else if (m[1] === "sidebar") opts.sidebar = m[2];
+  else { console.error("unknown flag --" + m[1]); process.exit(1); }
+}
+
+// --- index ---
+function readIndex(file, label) {
+  if (!fs.existsSync(file)) {
+    console.error(`No ${label} at ${path.relative(ROOT, file)} — run \`rake build\` first.`);
+    process.exit(1);
+  }
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+function perGemIndex(gem) {
+  const dir = path.join(BUILD, gem);
+  if (!fs.existsSync(dir)) { console.error(`No built docs for gem "${gem}".`); process.exit(1); }
+  const version = fs.readdirSync(dir).find((v) => fs.existsSync(path.join(dir, v, "search-index.json")));
+  return readIndex(path.join(dir, version, "search-index.json"), `${gem} index`);
+}
+
+const index = opts.sidebar ? perGemIndex(opts.sidebar) : readIndex(path.join(BUILD, "search-index.json"), "merged index");
+const scoreOpts = opts.sidebar ? { matchContext: true } : undefined; // sidebar enables the context fallback
+// By default, the UI's caps: global-search.js shows 30 rows, docs-search.js 60.
+const limit = opts.limit != null ? opts.limit : opts.sidebar ? 60 : 30;
+
+// --- ranking (as each search does it) ---
+function rank(query) {
+  const q = query.trim();
+  if (!q) return [];
+  const parsed = H.parseQuery(q);
+  const scored = [];
+  for (const e of index) {
+    let s = H.score(e, parsed, scoreOpts);
+    if (s === null) continue;
+    if (opts.gem && e.gem === opts.gem) s += SAME_GEM_BONUS;
+    scored.push([s, e]);
+  }
+  scored.sort((a, b) => b[0] - a[0]);
+  return scored.slice(0, limit);
+}
+
+// --- rendering ---
+const BOLD = "\x1b[1m\x1b[33m", DIM = "\x1b[2m", RESET = "\x1b[0m";
+// The core wraps matched chars in \u0001..\u0002; turn those into ANSI bold.
+function markup(text, parsed) {
+  return H.highlightMatch(text, parsed).replace(/\u0001/g, BOLD).replace(/\u0002/g, RESET);
+}
+function print(query, rows) {
+  const parsed = H.parseQuery(query.trim());
+  if (rows.length === 0) { console.log(DIM + "  (no matches)" + RESET); return; }
+  rows.forEach(([s, e], i) => {
+    const num = String(i + 1).padStart(2);
+    const score = DIM + String(Math.round(s)).padStart(7) + RESET;
+    const kind = DIM + (H.KIND_LABEL[e.type] || e.type).padEnd(6) + RESET;
+    const gem = e.gem ? DIM + "  " + e.gem + RESET : "";
+    console.log(`${num} ${score}  ${kind} ${markup(H.displayName(e), parsed)}${gem}`);
+  });
+}
+
+// --- one-shot or REPL ---
+if (words.length) {
+  const query = words.join(" ");
+  print(query, rank(query));
+} else {
+  const scope = opts.sidebar ? `sidebar:${opts.sidebar}` : opts.gem ? `merged (+${opts.gem})` : "merged";
+  console.log(`${DIM}search ${scope} · ${index.length} entries · Ctrl-D to exit${RESET}`);
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: "search> " });
+  rl.prompt();
+  rl.on("line", (line) => { print(line, rank(line)); rl.prompt(); });
+  rl.on("close", () => process.exit(0));
+}

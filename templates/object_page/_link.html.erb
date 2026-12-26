@@ -1,0 +1,3 @@
+<%# A reference to another documented object: linked when it has a page, plain text otherwise (see
+    Doc::Link). %>
+<% if link.href %><a href="<%= link.href %>"><code><%= link.label %></code></a><% else %><%= link.label %><% end %>

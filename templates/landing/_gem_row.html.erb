@@ -1,0 +1,40 @@
+<%# One gem's row: its name and gemspec summary, then its newest version. A gem that failed to
+    render has no pages, so its row links to its source on GitHub, in a new tab. That row has no
+    version, and its arrow points up and to the right, to show that the link leaves the site.
+
+    The arrows are Phosphor icons in the bold weight, as on the site. The right arrow is the site's
+    svgs/icons/_arrow_right partial. The site has no up-right arrow, so that one is Phosphor's
+    ArrowUpRight.
+
+    Locals: `row` (Doc::GemRow). %>
+<a
+  href="<%= row.href %>"<%= new_tab_attrs unless row.documented %>
+  class="
+    flex items-center justify-between lg:px-5 py-4 lg:transition-colors group
+    lg:outline-transparent lg:hover:outline-(--hk-color-b-primary) lg:hover:outline-2
+    lg:hover:rounded-md
+  "
+>
+  <div class="flex flex-col lg:flex-row items-baseline lg:gap-3 min-w-0">
+    <span class="text-xl font-bold shrink-0 tracking-tighter"><%= row.name %></span>
+    <% if row.description %>
+      <span class="flex-1 text-lg text-neutral-subtle lg:truncate"><%= row.description %></span>
+    <% end %>
+  </div>
+
+  <div class="flex items-center gap-3 shrink-0 ml-4">
+    <%# The version has a minimum width of 4 characters, as wide as "1.17", so the versions of all
+        rows start at the same place. %>
+    <% if row.documented %>
+      <span class="min-w-[4ch] font-mono text-sm text-neutral-subtle"><%= row.version_label %></span>
+      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="fill-current" height="16" viewBox="0 0 256 256" width="16">
+        <path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"></path>
+      </svg>
+    <% else %>
+      <span class="min-w-[4ch] font-mono text-sm"><span class="sr-only">Source on GitHub</span></span>
+      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="fill-current" height="16" viewBox="0 0 256 256" width="16">
+        <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"></path>
+      </svg>
+    <% end %>
+  </div>
+</a>

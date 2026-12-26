@@ -1,0 +1,21 @@
+<%# The landing page: a section for each family, with a row for each gem. The layout and the classes
+    copy the site's /learn page (app/templates/guides/index.html.erb in the site's repo, with its
+    _guide_section and _guide_row partials), where a section lists guides. If the site changes that
+    page, change this one to match. %>
+<div class="w-full lg:max-w-[80%] mx-auto">
+  <header class="lg:pt-12 lg:pb-12 pt-5 mb-6 text-center">
+    <h1 class="text-2xl lg:text-4xl font-black mb-1 lg:mb-3 tracking-tighter">API documentation</h1>
+    <p class="lg:text-lg text-md text-neutral-500 text-balance">
+      Reference docs for every gem of Hanami, Dry, and Rom.
+    </p>
+  </header>
+
+  <div class="space-y-16 mb-16">
+    <% families.each_with_index do |family, index| %>
+      <% unless index.zero? %>
+        <%= render "landing/wiggle", id: "wiggle-#{family.slug}" %>
+      <% end %>
+      <%= render "landing/family", family: %>
+    <% end %>
+  </div>
+</div>

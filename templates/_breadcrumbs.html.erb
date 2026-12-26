@@ -1,0 +1,27 @@
+<%# The breadcrumb row above a gem page's title. It copies the site's doc_pages/_breadcrumbs partial
+    (the row on a guide page) and its classes; the arrow is its svgs/icons/arrow_right. The parts
+    are on the left; on the right are the version picker and, on small screens, the family's logo.
+    The site gives its picker here the id "version-select-mobile", though it shows at every width;
+    ours keeps "version-select", as it is the page's only picker.
+
+    Locals: `breadcrumbs` (Doc::Breadcrumbs), `library`, `version_links` (Doc::VersionLinks, for the
+    picker). %>
+<nav aria-label="Breadcrumb" class="font-mono text-xs font-semibold text-primary tracking-wider uppercase pt-3 lg:pt-0.5 mb-3 flex justify-between" data-testid="breadcrumbs">
+  <ol class="flex gap-2 items-center">
+    <% breadcrumbs.each_with_index do |breadcrumb, index| %>
+      <li>
+        <a class="hover:underline" href="<%= breadcrumb.url %>"><%= breadcrumb.label %></a>
+      </li>
+      <% if index < breadcrumbs.size - 1 %>
+        <li aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="fill-current -mt-0.5" height="16" viewBox="0 0 256 256" width="16"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"></path></svg>
+        </li>
+      <% end %>
+    <% end %>
+  </ol>
+
+  <div class="flex gap-2 order-2 sticky top-3 self-start items-center">
+    <%= render "version_select", library:, links: version_links %>
+    <img src="<%= asset_url("logos/#{library.family}.svg") %>" alt="" width="28" height="28" class="lg:hidden">
+  </div>
+</nav>

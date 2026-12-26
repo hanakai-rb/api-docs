@@ -1,0 +1,18 @@
+<%# A gem's sidebar on large screens: its name, the symbol search, and its page tree. Small screens
+    get the mobile page nav instead.
+
+    The gem's name stays at the top while the sidebar scrolls, as the project heading does on a
+    guide (doc_pages/_pages_nav_desktop). The space above the name is this block's own padding, so
+    no row shows through above it. %>
+<div class="sticky top-0 z-10 bg-neutral pt-5">
+  <div class="hk-project-heading bg-neutral flex gap-3 pb-3 items-center pt-1">
+    <img src="<%= asset_url("logos/#{library.family}.svg") %>" alt="" width="34" height="34">
+    <a href="<%= library.overview_url %>" class="text-2xl font-black tracking-tighter text-primary leading-tight"><%= library.gem_name %></a>
+  </div>
+</div>
+<% unless library.search_entries.empty? %>
+  <%= render "search", library: %>
+<% end %>
+<nav id="hk-tree" aria-label="<%= library.gem_name %> pages">
+  <%= render "page_tree", library:, current_url: %>
+</nav>

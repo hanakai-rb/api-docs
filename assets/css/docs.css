@@ -1,0 +1,123 @@
+/* The Hanakai CSS, compiled from the site's CSS sources (the site kit, fetched into tmp/site-kit/
+   by `rake build`), so the docs use the site's styles (header, footer and content.css prose). The
+   kit's app.css imports the sources in the site's order.
+
+   The Tailwind build lines are ours: the kit's own `@import "tailwindcss"` and `@source` lines (its
+   manifest's `tailwind_build_lines`) are removed when the kit is fetched. Our @source covers our
+   templates, our JS (it adds a few classes) and the kit's header and footer, which use Tailwind
+   classes. It does not cover the rendered pages: the CSS compiles before them, because each page
+   names the CSS file by its content hash (see Steps::CompileAssets). The gems' own docs add no
+   classes of their own.
+
+   Preflight (the global reset) is included. We render all content ourselves, so nothing relies on
+   browser defaults.
+
+   This file compiles to build/api/assets/css/docs-<hash>.css, next to assets/fonts/, so the kit's
+   `url("../fonts/…")`s resolve as they do in the kit. */
+@import "tailwindcss";
+
+@source "../../templates";
+@source "../js";
+@source "../../tmp/site-kit/header.html";
+@source "../../tmp/site-kit/footer.html";
+
+@import "../../tmp/site-kit/css/app.css";
+
+/* Include every family's accent, even if no scanned file uses one. */
+@source inline("theme-hanakai theme-hanami theme-dry theme-rom");
+
+/* Sidebar symbol search (see templates/_search.html.erb and assets/js/docs-search.js). The site's
+   semantic classes (text-primary, bg-primary, …) are hand-written, so Tailwind variants such as
+   hover: can't apply to them. The hover, focus and pressed states are styled here with the site's
+   CSS vars. */
+#hk-search-input::placeholder { color: oklch(from var(--hk-color-text-neutral) 0.6 c h); }
+#hk-search-input:focus { outline: none; }
+.hk-chip { cursor: pointer; }
+.hk-chip:hover { color: var(--hk-color-text-primary); }
+.hk-chip[aria-pressed="true"] {
+  background-color: var(--hk-color-bg-primary);
+  color: var(--hk-color-text-primary-reversed);
+}
+.hk-result:hover { color: var(--hk-color-text-primary); }
+/* The result for the current page and anchor. */
+.hk-result[aria-current="page"] { color: var(--hk-color-text-primary); font-weight: 600; }
+/* Hover for the page tree links (hand-written classes, as above). */
+.hk-page-tree a:hover { color: var(--hk-color-text-primary); }
+
+/* Site-wide search modal (see templates/_global_search.html.erb and assets/js/global-search.js).
+   The input, the match highlights and the tags repeat the look of the site's own search. The site
+   styles Pagefind UI's elements for that (pagefind-search.css in the kit, on top of Pagefind's own
+   pagefind-ui.css, which the docs do not load), so its rules cannot apply to our elements. If the
+   site changes those styles, change these to match.
+
+   The input stays at the top of the scrolling panel. Its outline and shadow have the box's
+   background color, so they hide the results that scroll under it. */
+#hk-gsearch-input {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: block;
+  width: 100%;
+  height: 51px;
+  padding: 0 56px 0 calc(var(--spacing) * 4);
+  border: 2px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+  background-color: var(--hk-color-bg-neutral);
+  color: var(--hk-color-text-neutral);
+  font-size: 17px;
+  outline: 5px var(--hk-color-bg-neutral) solid;
+  outline-offset: 0;
+  box-shadow: 0 12px 10px 0 var(--hk-color-bg-neutral);
+}
+html.dark #hk-gsearch-input { border-color: var(--color-neutral-700); }
+#hk-gsearch-input:focus-visible,
+html.dark #hk-gsearch-input:focus-visible { border-color: var(--hk-color-b-primary); }
+#hk-gsearch-input::placeholder { color: var(--color-neutral-400); opacity: 1; }
+/* <em> marks the query's matched characters in a result title, via the vendored Aliki ranker's
+   highlight markers. It has the color of the site search's <mark>, with no padding at the sides,
+   because a match can be one letter in the middle of a name. */
+#hk-gsearch-results [data-title] em {
+  font-style: normal;
+  background-color: oklch(from var(--hk-color-bg-secondary) l c h / 0.15);
+  border-radius: 2px;
+  padding: 1px 0;
+}
+/* A result's gem name, as the site search shows a result's project. */
+.hk-gsearch-tag {
+  background-color: var(--hk-color-neutral-subtle);
+  color: var(--hk-color-neutral-subtle-reversed);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 2px 5px;
+}
+/* Keep code in a snippet at the snippet's size, whatever content.css sets. */
+#hk-gsearch-results [data-snippet] code { font-size: inherit; }
+
+/* "source" links to GitHub (templates/object_page/). A method's sits at the end of its heading row;
+   on narrow screens it wraps under the signature. */
+.hk-member-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: calc(var(--spacing) * 4);
+}
+.hk-member-heading h3 { min-width: 0; }
+.hk-member-heading .hk-source-link { margin-block-end: calc(var(--spacing) * 3); }
+.hk-source-link {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: oklch(from var(--hk-color-text-neutral) 0.6 c h);
+  text-decoration-line: underline;
+  text-decoration-color: var(--hk-color-text-link-underline);
+}
+.hk-source-link:hover { color: var(--hk-color-text-primary); }
+
+/* Long words (namespace paths, method signatures, file paths, full class names in prose and inline
+   code) wrap on narrow screens, so the page does not get wider than the viewport. `anywhere` only
+   breaks a word that can't fit on its line. Code blocks (pre) keep scrolling sideways. */
+.content h1 { min-width: 0; overflow-wrap: anywhere; }
+.hk-member-heading h3 code,
+.content p,
+.content li { overflow-wrap: anywhere; }

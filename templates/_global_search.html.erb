@@ -1,0 +1,106 @@
+<%# The site-wide symbol search: a ⌘K modal over the merged /search-index.json, ranked by the
+    vendored Aliki ranker. Rendered on every page by the layout. assets/js/global-search.js uses the
+    hk-gsearch-* ids and data-* attributes here, and adds the `active` class to the dialog while it
+    is open. docs.css styles the input, the <em> match highlights and the tags; change them
+    together. `data-index` is the merged index's URL, and `data-base-path` the URL prefix of every
+    docs page (see Urls), so the script has no paths of its own. Without JS, the dialog stays inert
+    and the header's search buttons do nothing.
+
+    The dialog, the backdrop, the box, the close button and the scrolling panel have the classes of
+    the site's own search modal (app/templates/search/_search_modal.html.erb in the site's repo), so
+    that the two searches look alike. If the site changes its modal, change this one to match. %>
+<div
+  id="hk-gsearch"
+  data-index="<%= search_index_url %>"
+  data-base-path="<%= base_path %>"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search the API docs"
+  inert
+  class="
+    z-50 fixed top-0 bottom-0 left-0 right-0 flex flex-col
+    pointer-events-none
+    justify-center items-center
+    [&.active]:pointer-events-auto
+  "
+>
+  <div
+    id="hk-gsearch-backdrop"
+    class="
+      z-0 absolute top-0 left-0 right-0 bottom-0
+      bg-primary opacity-0 invisible
+      transition-discrete transition-all duration-250 starting:opacity-0
+      lg:[.active_&]:visible lg:[.active_&]:opacity-50
+    "
+  ></div>
+
+  <div
+    class="
+      flex flex-col flex-1 bg-neutral rounded-2xl
+      shadow-md pt-6 pl-6 pr-4 relative w-full
+      max-w-[calc(100%-var(--spacing)*4)] max-h-[calc(100%-var(--spacing)*4)]
+      lg:max-h-[80vh] lg:max-w-[80vh]
+      z-10
+      opacity-0 translate-y-3
+      transition-all duration-300 ease-in-out
+      [.active_&]:opacity-100 [.active_&]:translate-y-0
+    "
+  >
+    <button
+      type="button"
+      id="hk-gsearch-close"
+      class="
+        absolute right-6 top-[25px] z-10 p-4 cursor-pointer
+        text-neutral-500 dark:text-neutral-400 lg:right-7
+      "
+      aria-label="Close"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="fill-current" height="16" viewBox="0 0 256 256" width="16">
+        <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"></path>
+      </svg>
+    </button>
+
+    <%# The results scroll here, under the input, which stays at the top. `min-h-0` lets this panel
+        be shorter than its content, so the panel scrolls and the box does not grow. %>
+    <div
+      class="
+        flex-1 min-h-0 overflow-y-scroll pr-2 scrolling-panel overscroll-contain
+        scrolling-panel--with-bottom-overlay
+      "
+    >
+      <input
+        type="text" id="hk-gsearch-input" placeholder="Search the API docs" autocomplete="off" spellcheck="false"
+        autocapitalize="off" enterkeyhint="search"
+        role="combobox" aria-label="Search the API docs" aria-autocomplete="list"
+        aria-controls="hk-gsearch-results" aria-expanded="false"
+      >
+
+      <div class="px-2 lg:px-4">
+        <p id="hk-gsearch-message" class="py-3 text-[0.8rem] text-neutral-500 empty:hidden lg:mt-4"></p>
+        <ol id="hk-gsearch-results" role="listbox" aria-label="Search results"></ol>
+      </div>
+
+      <template id="hk-gsearch-result-tpl">
+        <li role="option" class="border-t border-(--hk-color-neutral-subtle)">
+          <a class="hk-result -mx-2 block rounded-md px-2 py-3">
+            <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span data-title class="min-w-0 wrap-anywhere font-mono font-bold text-link"></span>
+              <span data-kind class="shrink-0 text-sm text-neutral-400"></span>
+              <span data-gem class="hk-gsearch-tag ml-auto shrink-0"></span>
+            </span>
+            <span data-snippet class="mt-1 block text-md"></span>
+          </a>
+        </li>
+      </template>
+    </div>
+
+    <%# The way to the site's own search, which covers the guides. It stays below the scrolling
+        panel, so it is always in view. The script adds the typed text to the link's `search`
+        parameter, and the site opens its search with that text. %>
+    <p class="mr-2 border-t border-(--hk-color-neutral-subtle) px-2 py-4 text-sm lg:px-4">
+      <a id="hk-gsearch-guides" href="/learn?search=" class="hk-result text-link">
+        <span data-label>Search the guides</span> <span aria-hidden="true">&rarr;</span>
+      </a>
+    </p>
+  </div>
+</div>

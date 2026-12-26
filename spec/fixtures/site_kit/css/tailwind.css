@@ -1,0 +1,5 @@
+/* A test kit's Tailwind setup. */
+@import "tailwindcss";
+@source "../../templates";
+
+@custom-variant dark (&:is(.dark, .dark *));

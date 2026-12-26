@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "tailwind_build_lines": {
+    "css/tailwind.css": [
+      "@import \"tailwindcss\";",
+      "@source \"../../templates\";"
+    ]
+  },
+  "files": [
+    "css/app.css",
+    "css/fonts.css",
+    "css/tailwind.css",
+    "fonts/test-sans/test-sans-regular.woff2",
+    "footer.html",
+    "guides.json",
+    "header.html",
+    "js/app.js",
+    "js/chunk-TEST1234.js",
+    "logos/dry-animated.svg",
+    "logos/dry.svg",
+    "logos/hanakai.svg",
+    "logos/hanami.svg",
+    "logos/rom.svg",
+    "projects.yml",
+    "scripts.html"
+  ]
+}

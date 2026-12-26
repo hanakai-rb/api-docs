@@ -1,0 +1,19 @@
+<%# A gem's pages: the overview, then the flattened class/module tree (see Doc::NavNode). Shared by
+    the desktop sidebar and the mobile page nav. `current_url` is the page being shown; its row is
+    highlighted. The link hover color comes from .hk-page-tree a:hover in docs.css, because the
+    site's text-primary is a hand-written class and a Tailwind hover: variant can't apply to it. %>
+<div class="hk-page-tree">
+  <a class="mt-4 block py-1 rounded-md text-sm <%= (library.overview_url == current_url) ? "font-bold text-primary" : "text-link" %>" href="<%= library.overview_url %>">Overview</a>
+  <% unless library.nav_nodes.empty? %>
+    <div class="font-mono uppercase text-xs font-semibold text-primary tracking-wide mt-4 mb-1">Classes &amp; modules</div>
+    <ol>
+      <% library.nav_nodes.each do |node| %>
+        <% if node.url %>
+          <li><a class="block py-1 rounded-md text-sm truncate <%= (node.url == current_url) ? "font-bold text-primary" : "text-link" %>" style="padding-left: <%= node.depth * 0.75 %>rem" href="<%= node.url %>"><%= node.label %></a></li>
+        <% else %>
+          <li><span class="block py-1 text-sm truncate text-neutral-subtle" style="padding-left: <%= node.depth * 0.75 %>rem"><%= node.label %></span></li>
+        <% end %>
+      <% end %>
+    </ol>
+  <% end %>
+</div>

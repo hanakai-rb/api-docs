@@ -1,0 +1,141 @@
+name: Build and deploy API docs
+
+# The run name shows why a manual or dispatched run started. The inputs are free text from another
+# repo: here they only make a title, and in the steps they come in through env, never into a script.
+#
+# site-kit-check.yml finds the builds that it started by this exact name, "Build (new-site-kit
+# <short SHA>)". If you change the name, change the check too.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Build ({0} {1})', inputs.reason || 'manual', inputs.detail) || '' }}
+
+on:
+  push:
+    branches: [main]
+  # Build only: a pull request never deploys.
+  pull_request:
+  # The "Run workflow" button, and these triggers (see DEPLOY.md):
+  # - gem-released: release-machine, after it publishes a gem. It calls the GitHub API's
+  #   createWorkflowDispatch for build.yml on main, with a token that has only "Actions: write" on
+  #   this repo, so it can start this workflow but cannot change any code.
+  # - new-site-kit: this repo's site-kit-check.yml, when the site publishes a new site kit.
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Why the build runs (for example gem-released, new-site-kit)"
+        type: string
+        required: false
+      detail:
+        description: "More about the reason (for example dry-types 1.9.1)"
+        type: string
+        required: false
+  # Weekly, so new stable releases get picked up even with no dispatch.
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+# One deploy at a time: a second dispatch waits for the first, and a newer one replaces any that is
+# still waiting. A pull request's builds replace each other.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The build clones only public repos: the gems, and the site kit (the site-kit branch of
+# https://github.com/hanakai-rb/site.git, the default SITE_KIT_REPO and SITE_KIT_BRANCH), so it
+# needs no secrets beyond the Netlify deploy credentials. The specs use a fixture kit and need no
+# network.
+jobs:
+  check:
+    name: Lint and specs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          ruby-version: "4.0.10"
+          bundler-cache: true
+
+      - run: bundle exec standardrb
+
+      - run: bundle exec rspec
+
+  build:
+    name: Build and deploy
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      # A gem that fails to render fails the build.
+      STRICT: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          ruby-version: "4.0.10"
+          bundler-cache: true
+
+      # The gem checkouts: one shallow clone per repo and tag. A tag's clone does not change, so the
+      # newest cache is always good to start from; each run saves a new one (with what this run
+      # added).
+      - name: Restore gem checkouts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: tmp/checkouts
+          key: checkouts-${{ github.run_id }}
+          restore-keys: checkouts-
+
+      # The build needs no Node: Tailwind runs through the tailwindcss-ruby gem. It gets the site
+      # kit into tmp/site-kit, clones the gem repos into tmp/checkouts, and builds build/ (pages and
+      # assets in build/api/; _redirects, _headers, robots.txt and 404.html at the root, which is
+      # what Netlify publishes).
+      - name: Build
+        run: bundle exec rake build
+
+      - name: Check links
+        run: bundle exec rake link_check
+
+      # The Netlify CLI is the only Node tool, and only to deploy. The deploy runs only from main (a
+      # push, a workflow_dispatch from a person or another repo, or the schedule), never for a pull
+      # request.
+      - name: Setup Node
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Install Netlify CLI
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: npm install -g netlify-cli@27.33.0
+
+      # The deploy message names the trigger. The dispatch inputs are untrusted text: they come in
+      # through env, never into the script itself, and the shell only quotes them.
+      - name: Deploy to Netlify
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          trigger="$GITHUB_EVENT_NAME"
+          if [ -n "$DISPATCH_REASON" ]; then trigger="$DISPATCH_REASON $DISPATCH_DETAIL"; fi
+          netlify deploy --prod --no-build --dir=build --message="Production deploy (${trigger}) @ $GITHUB_SHA"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          DISPATCH_REASON: ${{ inputs.reason }}
+          DISPATCH_DETAIL: ${{ inputs.detail }}
+
+  # GitHub turns off a schedule after 60 days with no commit to the repo. This keeps the weekly
+  # build alive (as the site's CI does).
+  workflow-keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - uses: liskin/gh-workflow-keepalive@f72ff1a1336129f29bf0166c0fd0ca6cf1bcb38c # v1.2.1

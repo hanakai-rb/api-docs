@@ -1,0 +1,28 @@
+<%# The symbol search: an input and kind chips over a results list. assets/js/docs-search.js runs it
+    in the browser from the gem's search-index.json. Without JS, the tree below still works. The
+    script uses the element ids and data-* attributes here, and docs.css styles .hk-chip and
+    .hk-result; change them together. %>
+<div id="hk-search" data-index="<%= library.search_index_url %>" class="mt-4">
+  <input
+    type="search" id="hk-search-input" placeholder="Search API&hellip;" autocomplete="off" spellcheck="false"
+    aria-label="Search <%= library.gem_name %> API"
+    class="w-full rounded-md bg-(--hk-color-neutral-subtle) px-3 py-1.5 text-sm text-neutral"
+  >
+  <div id="hk-search-chips" class="mt-2 flex gap-1">
+    <button type="button" data-kind="all" aria-pressed="true" class="hk-chip rounded-md px-2 py-0.5 font-mono text-xs text-link">All</button>
+    <button type="button" data-kind="class" aria-pressed="false" class="hk-chip rounded-md px-2 py-0.5 font-mono text-xs text-link">Classes</button>
+    <button type="button" data-kind="method" aria-pressed="false" class="hk-chip rounded-md px-2 py-0.5 font-mono text-xs text-link">Methods</button>
+  </div>
+  <ol id="hk-search-results" class="mt-2 space-y-0.5 hidden"></ol>
+  <template id="hk-result-tpl">
+    <li>
+      <a class="hk-result block rounded-md px-2 py-1 text-link">
+        <span class="flex items-baseline gap-2">
+          <span data-title class="truncate font-mono text-sm"></span>
+          <span data-kind class="ml-auto shrink-0 font-mono text-[10px] uppercase text-neutral-subtle"></span>
+        </span>
+        <span data-context class="block truncate text-xs text-neutral-subtle"></span>
+      </a>
+    </li>
+  </template>
+</div>

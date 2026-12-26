@@ -1,0 +1,18 @@
+# A miniature catalog for the fixture site kit's projects.yml
+# (spec/fixtures/site_kit): version rules, and the rom monorepo split into
+# two gems that share one repo, one with its own version rule.
+version_rules:
+  hanami: {minors: 3}
+  dry: {majors: 2}
+
+repos:
+  hanakai-rb/rom:
+    - gem: rom
+      lib:
+        - core/lib/**/*.rb
+      readme: core/README.md
+    - gem: rom-changeset
+      lib:
+        - changeset/lib/**/*.rb
+      readme: changeset/README.md
+      versions: {majors: 1}

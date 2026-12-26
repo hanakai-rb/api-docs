@@ -1,0 +1,12 @@
+<p class="text-neutral-subtle font-mono text-sm">
+  <%= namespace.kind_label %>
+  <% if namespace.superclass %>
+    &lt; <%= render "object_page/link", link: namespace.superclass %>
+  <% end %>
+  <% if namespace.source_url %>
+    &middot; <a href="<%= namespace.source_url %>"<%= new_tab_attrs %> class="hk-source-link"><%= namespace.primary_file %></a>
+  <% end %>
+</p>
+<% unless namespace.mixins.empty? %>
+  <p class="text-sm"><strong>Includes:</strong> <%= doc_links(namespace.mixins) %></p>
+<% end %>
